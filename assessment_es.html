@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagnóstico de Madurez de Datos</title>
+  <style>
+    :root {
+      --azul: #003A84;
+      --azul-2: #0B4FA3;
+      --celeste: #DDEBFA;
+      --gris-900: #1F2933;
+      --gris-700: #4B5563;
+      --gris-500: #6B7280;
+      --gris-300: #D1D5DB;
+      --gris-200: #E5E7EB;
+      --gris-100: #F3F4F6;
+      --blanco: #FFFFFF;
+      --ambar: #FFB600;
+      --sombra: 0 14px 35px rgba(15, 23, 42, 0.10);
+      --radio: 18px;
+    }
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--gris-900);
+      background: linear-gradient(180deg, #F7FAFC 0%, #EEF2F7 100%);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, rgba(0, 58, 132, 0.97), rgba(11, 79, 163, 0.94));
+      color: white;
+      padding: 44px 5vw 36px;
+    }
+    .hero {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; font-weight: 700; color: #CFE4FF; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.03em; }
+    .subtitle { font-size: 18px; color: #E6F0FF; max-width: 820px; margin: 18px 0 0; }
+    .hero-card { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(10px); border-radius: var(--radio); padding: 22px; }
+    .hero-card h3 { margin: 0 0 12px; font-size: 18px; }
+    .hero-card p { margin: 6px 0; color: #EAF3FF; font-size: 14px; }
+    .legend-box { background: rgba(0,0,0,0.15); padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: #FFF; }
+    .legend-box strong { color: var(--ambar); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.20); color: white; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 700; }
+    .layout { max-width: 1220px; margin: -22px auto 50px; display: grid; grid-template-columns: 285px 1fr; gap: 24px; padding: 0 20px; }
+    aside { position: sticky; top: 18px; align-self: start; background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); border: 1px solid var(--gris-200); overflow: hidden; }
+    .aside-title { padding: 18px 18px 12px; border-bottom: 1px solid var(--gris-200); font-weight: 700; color: var(--azul); }
+    nav a { display: block; padding: 12px 18px; color: var(--gris-700); text-decoration: none; border-bottom: 1px solid #F0F2F5; font-size: 14px; }
+    nav a:hover { color: var(--azul); background: #F8FBFF; }
+    .progress-box { padding: 16px 18px 18px; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--gris-500); margin-bottom: 8px; }
+    .bar { width: 100%; height: 9px; background: var(--gris-200); border-radius: 999px; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--azul), var(--ambar)); transition: width 0.25s ease; }
+    main { min-width: 0; }
+    .panel { background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); border: 1px solid var(--gris-200); padding: 26px; margin-bottom: 22px; }
+    .panel-header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; border-bottom: 1px solid var(--gris-200); padding-bottom: 16px; }
+    .num { min-width: 42px; height: 42px; border-radius: 14px; background: var(--celeste); color: var(--azul); font-weight: 800; display: grid; place-items: center; }
+    h2 { margin: 0; color: var(--azul); font-size: 24px; letter-spacing: -0.02em; }
+    .section-note { margin: 6px 0 0; color: var(--gris-500); font-size: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-weight: 700; color: var(--gris-900); margin-bottom: 7px; font-size: 14px; }
+    input[type="text"], input[type="date"], input[type="email"], textarea { width: 100%; border: 1px solid var(--gris-300); border-radius: 12px; padding: 12px 13px; font: inherit; color: var(--gris-900); background: #FFFFFF; outline: none; transition: border 0.18s ease, box-shadow 0.18s ease; }
+    input:focus, textarea:focus { border-color: var(--azul-2); box-shadow: 0 0 0 4px rgba(11, 79, 163, 0.10); }
+    
+    /* ESTILOS LIKERT / RADIO BUTTONS */
+    .likert-group { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .likert-option { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; background: var(--gris-100); border: 1px solid var(--gris-300); border-radius: 999px; cursor: pointer; transition: all 0.2s ease; font-weight: 600; font-size: 14px; color: var(--gris-700); }
+    .likert-option:hover { background: var(--celeste); border-color: var(--azul); color: var(--azul); }
+    .likert-option input[type="radio"] { margin: 0; cursor: pointer; accent-color: var(--azul); width: 16px; height: 16px; }
+    .likert-option.selected { background: var(--celeste); border-color: var(--azul); color: var(--azul); }
+    
+    .comment-box { min-height: 60px; resize: vertical; font-size: 14px; }
+    
+    .question-card { background: #FBFCFE; border: 1px solid #E8EDF5; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .question-card:last-child { margin-bottom: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    button { appearance: none; border: none; border-radius: 13px; padding: 12px 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12); }
+    .btn-primary { background: var(--azul); color: white; }
+    .btn-secondary { background: #EEF2F7; color: var(--gris-900); }
+    .btn-accent { background: var(--ambar); color: #1F2933; }
+    .btn-danger { background: #FEF2F2; color: #991B1B; }
+    .warning { margin-top: 14px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 14px; padding: 13px 15px; font-size: 14px; }
+    .footer { text-align: center; color: var(--gris-500); font-size: 12px; padding: 16px 0 40px; }
+    
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .layout { grid-template-columns: 1fr; margin-top: 18px; } aside { position: static; } .grid-2 { grid-template-columns: 1fr; } }
+    @media print { aside, .actions, .warning { display: none !important; } .layout { display: block; margin: 0; padding: 0; } .panel { box-shadow: none; break-inside: avoid; } header { padding: 24px; } body { background: white; } }
+  </style>
+</head>
+<body>
+  <header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Evaluación Ejecutiva</div>
+        <h1>Assessment: Madurez de Datos Organizacional</h1>
+        <p class="subtitle">Diagnóstico estructurado en 6 pilares clave para medir cómo su organización captura, gestiona, protege y extrae valor de la información.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Instrucciones</h3>
+        <p>Seleccione el valor que mejor represente la situación de su empresa. Si no selecciona ninguna opción, <strong>se asignará valor 0 por defecto</strong>.</p>
+        <div class="legend-box">
+          <strong>1</strong> = Inexistente / Reactivo<br>
+          <strong>2</strong> = Inicial / Silos (Esfuerzos aislados)<br>
+          <strong>3</strong> = Definido / Proactivo (Reglas escritas)<br>
+          <strong>4</strong> = Gestionado / Avanzado (ADN de empresa)<br>
+          <strong>5</strong> = Optimizado / Líder (Automatizado)
+        </div>
+      </div>
+    </section>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="aside-title">Pilares de Madurez</div>
+      <nav>
+        <a href="#pilar1">1. Estrategia y Liderazgo</a>
+        <a href="#pilar2">2. Cultura y Personas</a>
+        <a href="#pilar3">3. Gobierno y Seguridad</a>
+        <a href="#pilar4">4. Calidad y Procesos</a>
+        <a href="#pilar5">5. Tecnología y Arquitectura</a>
+        <a href="#pilar6">6. Analítica e IA</a>
+        <a href="#envio">7. Exportar y Enviar</a>
+      </nav>
+      <div class="progress-box">
+        <div class="progress-meta"><span>Avance (60 preguntas)</span><strong id="progressText">0%</strong></div>
+        <div class="bar"><span id="progressBar"></span></div>
+      </div>
+    </aside>
+    <main>
+      <form id="diagnosticoForm">
+        
+        <section class="panel" id="datos-generales">
+          <div class="panel-header"><div class="num">ℹ️</div><div><h2>Contexto de la Evaluación</h2><p class="section-note">Datos de la empresa y responsable del diagnóstico.</p></div></div>
+          <div class="grid-2">
+            <div class="field"><label for="empresa">Nombre de la empresa</label><input id="empresa" name="Empresa" type="text" placeholder="Ej. Corporación XYZ" /></div>
+            <div class="field"><label for="fecha">Fecha de evaluación</label><input id="fecha" name="Fecha" type="date" /></div>
+            <div class="field"><label for="responsable">Evaluador</label><input id="responsable" name="Evaluador" type="text" placeholder="Nombre y cargo" /></div>
+            <div class="field"><label for="area">Área / Departamento</label><input id="area" name="Área" type="text" placeholder="Ej. Dirección, TI, Operaciones" /></div>
+          </div>
+        </section>
+
+        <section class="panel" id="pilar1"><div class="panel-header"><div class="num">1</div><div><h2>Estrategia y Liderazgo</h2></div></div><div id="preguntas-pilar1"></div></section>
+        <section class="panel" id="pilar2"><div class="panel-header"><div class="num">2</div><div><h2>Cultura y Personas</h2></div></div><div id="preguntas-pilar2"></div></section>
+        <section class="panel" id="pilar3"><div class="panel-header"><div class="num">3</div><div><h2>Gobierno, Seguridad y Cumplimiento</h2></div></div><div id="preguntas-pilar3"></div></section>
+        <section class="panel" id="pilar4"><div class="panel-header"><div class="num">4</div><div><h2>Calidad y Procesos de Datos</h2></div></div><div id="preguntas-pilar4"></div></section>
+        <section class="panel" id="pilar5"><div class="panel-header"><div class="num">5</div><div><h2>Tecnología e Arquitectura</h2></div></div><div id="preguntas-pilar5"></div></section>
+        <section class="panel" id="pilar6"><div class="panel-header"><div class="num">6</div><div><h2>Analítica e Inteligencia Artificial</h2></div></div><div id="preguntas-pilar6"></div></section>
+
+        <section class="panel" id="envio">
+          <div class="panel-header"><div class="num">7</div><div><h2>Resultados y Exportación</h2><p class="section-note">Descargue la matriz de evaluación para análisis o envíela a su equipo.</p></div></div>
+          <div class="grid-2" style="margin-top: 18px;">
+            <div class="field"><label for="email1">Correo destinatario 1</label><input id="email1" type="email" placeholder="ejemplo1@empresa.com" /></div>
+            <div class="field"><label for="email2">Correo destinatario 2 (Opcional)</label><input id="email2" type="email" placeholder="ejemplo2@empresa.com" /></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-accent" onclick="descargarCsv()">Descargar Matriz CSV</button>
+            <button type="button" class="btn-primary" onclick="enviarCorreo()">Enviar resumen por Correo</button>
+            <button type="button" class="btn-secondary" onclick="copiarRespuestas()">Copiar texto</button>
+            <button type="button" class="btn-danger" onclick="limpiarFormulario()">Limpiar formulario</button>
+          </div>
+        </section>
+      </form>
+      <div class="footer">Formulario estático · Assessment de Madurez de Datos (6 Pilares x 10 Preguntas)</div>
+    </main>
+  </div>
+
+<script>
+// ==========================================
+// CONFIGURACIÓN DE PREGUNTAS (60 en total)
+// ==========================================
+const matrizPreguntas = {
+  "pilar1": [
+    "¿Existe una estrategia de datos formalmente documentada, actualizada y comunicada a toda la organización?",
+    "¿La estrategia de datos está directamente vinculada con los objetivos comerciales (aumentar ventas, reducir costos, etc.)?",
+    "¿Existe un presupuesto anual específico y recurrente asignado a iniciativas de datos, infraestructura y talento?",
+    "¿La alta dirección (C-Level) patrocina, promueve y participa activamente en las iniciativas impulsadas por datos?",
+    "¿Existe un líder ejecutivo claramente definido y responsable de los datos a nivel organizacional (ej. Chief Data Officer)?",
+    "¿Las decisiones estratégicas en todos los niveles se toman basándose en evidencia empírica en lugar de intuición?",
+    "¿Se han definido KPIs para medir el éxito comercial y el Retorno de Inversión (ROI) de los proyectos de datos?",
+    "¿La empresa cuenta con un mapa de ruta (roadmap) a corto, mediano y largo plazo para evolucionar su madurez?",
+    "¿La organización reconoce y trata formalmente a los datos como un activo estratégico y diferenciador competitivo?",
+    "¿Se evalúa y ajusta periódicamente la estrategia en función de los cambios del mercado y las nuevas tecnologías?"
+  ],
+  "pilar2": [
+    "¿Existe un programa de capacitación o 'alfabetización de datos' continuo para empleados no técnicos?",
+    "¿Los empleados de áreas de negocio se sienten cómodos leyendo, interpretando y argumentando con datos?",
+    "¿Están claramente definidos los roles en el ecosistema (Data Stewards, Engineers, Scientists)?",
+    "¿Existen planes de carrera y desarrollo profesional atractivos para retener el talento técnico especializado?",
+    "¿Se fomenta la colaboración y el intercambio de conocimientos sobre datos, evitando los silos departamentales?",
+    "¿La cultura organizacional promueve la experimentación y no penaliza los fallos al probar nuevas hipótesis?",
+    "¿Existe una Comunidad de Práctica o Centro de Excelencia (CoE) dedicado a compartir mejores prácticas?",
+    "¿La empresa reconoce y recompensa a los equipos que logran eficiencias gracias a los datos?",
+    "¿El acceso a la información está democratizado bajo un modelo de autoservicio (self-service BI)?",
+    "¿Existe una colaboración fluida y sin fricciones entre TI y las unidades de negocio en los proyectos?"
+  ],
+  "pilar3": [
+    "¿Existe un comité formal de gobierno de datos interdepartamental que tome decisiones sobre políticas?",
+    "¿Están documentadas y automatizadas las políticas de quién puede acceder a qué datos y bajo qué condiciones?",
+    "¿Se cuenta con un catálogo o diccionario corporativo que centralice el significado y propiedad de la información?",
+    "¿Existen protocolos rigurosos para clasificar los datos según su confidencialidad (públicos, internos, restringidos)?",
+    "¿La organización cumple estrictamente con las normativas locales e internacionales de privacidad (ej. GDPR)?",
+    "¿Se realizan auditorías tecnológicas periódicas para detectar comportamientos anómalos o riesgos internos?",
+    "¿Los datos sensibles o PII están enmascarados, anonimizados y cifrados en tránsito y reposo?",
+    "¿Existe un plan de respuesta a incidentes documentado y ensayado en caso de brecha o filtración?",
+    "¿Se gestiona el ciclo de vida, aplicando políticas automatizadas de retención y eliminación segura?",
+    "¿Los usuarios de negocio confían en las políticas de seguridad sin sentir que bloquean la agilidad operativa?"
+  ],
+  "pilar4": [
+    "¿Se han definido reglas y métricas claras para evaluar la exactitud, completitud y consistencia de los datos?",
+    "¿Existen herramientas automatizadas para monitorear continuamente la calidad y generar alertas tempranas?",
+    "¿Los problemas de calidad se resuelven en la fuente de origen en lugar de 'parchearse' en los reportes finales?",
+    "¿La empresa cuenta con un sistema maduro de Gestión de Datos Maestros (MDM) para entidades críticas?",
+    "¿Existe una 'Única Fuente de la Verdad' consolidada, confiable y reconocida unánimemente por todos?",
+    "¿Están estandarizados y documentados los procesos operativos de creación y modificación de registros clave?",
+    "¿Se ejecutan rutinas de limpieza, enriquecimiento y deduplicación de datos de manera sistemática?",
+    "¿Los usuarios cuentan con canales formales y rápidos para reportar errores o anomalías encontradas?",
+    "¿La organización mide y cuantifica el impacto financiero o costo operativo asociado a la mala calidad?",
+    "¿Existe una trazabilidad (data lineage) que permita entender de dónde proviene un dato y sus transformaciones?"
+  ],
+  "pilar5": [
+    "¿La arquitectura de datos está diseñada para ser escalable y soportar el crecimiento exponencial del volumen?",
+    "¿Se utiliza infraestructura moderna basada en la nube (Data Lake, Cloud Data Warehouse, Lakehouse)?",
+    "¿Están todos los sistemas transaccionales críticos (ERP, CRM) integrados a la plataforma analítica central?",
+    "¿Los procesos de extracción, transformación y carga (ETL/ELT) están completamente automatizados?",
+    "¿La infraestructura tiene capacidad de procesar datos en tiempo real (streaming) para casos requeridos?",
+    "¿Las herramientas de BI están conectadas a conjuntos de datos certificados y semánticamente optimizados?",
+    "¿El equipo técnico utiliza metodologías DataOps (CI/CD) para el despliegue rápido de soluciones?",
+    "¿La arquitectura es capaz de unificar datos estructurados (tablas) y no estructurados (imágenes, texto libre)?",
+    "¿Se cuenta con herramientas de monitoreo (FinOps) para optimizar costos de procesamiento en la nube?",
+    "¿Existe una estrategia probada de backups automatizados y Recuperación ante Desastres (DRP) específica?"
+  ],
+  "pilar6": [
+    "¿La empresa superó la analítica descriptiva y utiliza analítica diagnóstica para entender causas raíz?",
+    "¿Se desarrollan y consumen modelos predictivos de manera regular para anticipar escenarios (ej. demanda)?",
+    "¿Existen casos de uso de analítica prescriptiva, donde los sistemas recomiendan automáticamente la mejor acción?",
+    "¿Los modelos de Machine Learning se llevan a producción de forma estandarizada y escalable (MLOps)?",
+    "¿Se monitorea continuamente el rendimiento de los modelos en producción (model drift) para reentrenarlos?",
+    "¿La organización está implementando herramientas de IA Generativa para optimizar la productividad?",
+    "¿Los insights y recomendaciones de IA están integrados directamente en el software y flujos operativos diarios?",
+    "¿Los científicos de datos disponen de entornos seguros, con acceso a datos limpios y cómputo bajo demanda?",
+    "¿Se mide y documenta sistemáticamente la rentabilidad financiera específica de los proyectos de IA/ML?",
+    "¿La organización cuenta con directrices éticas de 'IA Responsable' (modelos justos, transparentes y sin sesgos)?"
+  ]
+};
+
+const form = document.getElementById('diagnosticoForm');
+const storageKey = 'diagnostico_madurez_radio_v2';
+
+// ==========================================
+// RENDERIZADO DEL FORMULARIO
+// ==========================================
+function renderizarPreguntas() {
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const contenedor = document.getElementById(`preguntas-${pilarId}`);
+    let html = '';
+    
+    preguntas.forEach((pregunta, index) => {
+      const numPilar = pilarId.replace('pilar', '');
+      const numPregunta = index + 1;
+      const nombreInput = `Pilar ${numPilar} - Q${numPregunta}`;
+      const nombreComentario = `Comentario Pilar ${numPilar} - Q${numPregunta}`;
+      
+      let radiosHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        radiosHtml += `
+          <label class="likert-option">
+            <input type="radio" name="${nombreInput}" value="${i}"> ${i}
+          </label>
+        `;
+      }
+      
+      html += `
+        <div class="question-card">
+          <div class="field">
+            <label>${numPregunta}. ${pregunta}</label>
+            <div class="likert-group">${radiosHtml}</div>
+            <textarea name="${nombreComentario}" class="comment-box" placeholder="Añadir comentarios, justificación o descripción de esta respuesta (Opcional)..."></textarea>
+          </div>
+        </div>
+      `;
+    });
+    if (contenedor) contenedor.innerHTML = html;
+  }
+}
+
+// Estilos dinámicos para los labels al hacer clic
+form.addEventListener('change', (e) => {
+  if (e.target.type === 'radio') {
+    const radiosDelGrupo = document.querySelectorAll(`input[name="${e.target.name}"]`);
+    radiosDelGrupo.forEach(r => r.parentElement.classList.remove('selected'));
+    e.target.parentElement.classList.add('selected');
+  }
+});
+
+// ==========================================
+// LÓGICA DE DATOS Y ESTADO
+// ==========================================
+function inicializarFecha(){const f=document.getElementById('fecha');if(f&&!f.value){f.valueAsDate=new Date();}}
+
+function obtenerValorRadio(nombreGrupo) {
+  const seleccionado = document.querySelector(`input[name="${nombreGrupo}"]:checked`);
+  return seleccionado ? seleccionado.value : "0";
+}
+
+function actualizarProgreso(){
+  let respondidos = 0;
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    preguntas.forEach((p, index) => {
+       if(obtenerValorRadio(`Pilar ${numPilar} - Q${index+1}`) !== "0") { respondidos++; }
+    });
+  }
+  const porcentaje = Math.round((respondidos / 60) * 100);
+  document.getElementById('progressBar').style.width = porcentaje + '%';
+  document.getElementById('progressText').textContent = porcentaje + '%';
+}
+
+function guardarLocal(){
+  const data = {};
+  document.querySelectorAll('input[type="text"], input[type="date"], input[type="email"]').forEach(el => data[el.id] = el.value);
+  document.querySelectorAll('input[type="radio"]:checked').forEach(el => data[el.name] = el.value);
+  document.querySelectorAll('textarea').forEach(el => data[el.name] = el.value);
+  localStorage.setItem(storageKey, JSON.stringify(data));
+  actualizarProgreso();
+}
+
+function cargarLocal(){
+  const raw = localStorage.getItem(storageKey);
+  if(!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    document.querySelectorAll('input[type="text"], input[type="date"], input[type="email"]').forEach(el => { if(data[el.id] !== undefined) el.value = data[el.id]; });
+    document.querySelectorAll('input[type="radio"]').forEach(el => { 
+      if(data[el.name] === el.value) { 
+        el.checked = true; 
+        el.parentElement.classList.add('selected'); 
+      } 
+    });
+    document.querySelectorAll('textarea').forEach(el => { if(data[el.name] !== undefined) el.value = data[el.name]; });
+  } catch(e) { console.warn(e); }
+}
+
+function limpiarFormulario(){
+  if(!confirm('¿Desea limpiar todas las respuestas y empezar de cero?')) return;
+  form.reset();
+  document.querySelectorAll('.likert-option').forEach(el => el.classList.remove('selected'));
+  localStorage.removeItem(storageKey);
+  inicializarFecha();
+  actualizarProgreso();
+}
+
+// ==========================================
+// EXPORTACIÓN (CSV Y CORREO)
+// ==========================================
+function nombreArchivo(ext){
+  const empresa = (document.getElementById('empresa').value || 'Empresa').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+  const fecha = new Date().toISOString().slice(0,10);
+  return `assessment_datos_${empresa}_${fecha}.${ext}`;
+}
+
+function descargarArchivo(nombre, contenido, tipo){
+  const blob = new Blob([contenido], {type: tipo});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function descargarCsv() {
+  let csv = '\uFEFF'; // BOM para acentos en Excel
+  csv += 'Pilar,Pregunta,Puntuacion (0 a 5),Comentarios y Descripciones\n';
+  
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    const nombrePilar = `Pilar ${numPilar}`;
+    
+    preguntas.forEach((pregunta, index) => {
+       const keyPregunta = `Pilar ${numPilar} - Q${index + 1}`;
+       const keyComentario = `Comentario Pilar ${numPilar} - Q${index + 1}`;
+       
+       const valor = obtenerValorRadio(keyPregunta);
+       const comentarioElement = document.querySelector(`textarea[name="${keyComentario}"]`);
+       const comentario = comentarioElement ? comentarioElement.value.replace(/"/g, '""').replace(/\n/g, ' ') : "";
+       
+       csv += `"${nombrePilar}","${pregunta.replace(/"/g, '""')}","${valor}","${comentario}"\n`;
+    });
+  }
+  descargarArchivo(nombreArchivo('csv'), csv, 'text/csv;charset=utf-8');
+}
+
+function formatearTexto(){
+  const empresa = document.getElementById('empresa').value || 'No especificada';
+  const fecha = document.getElementById('fecha').value || '';
+  const evaluador = document.getElementById('responsable').value || '';
+  
+  let texto = `DIAGNÓSTICO DE MADUREZ DE DATOS\nEmpresa: ${empresa}\nFecha: ${fecha}\nEvaluador: ${evaluador}\n=========================================\n\n`;
+  
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    texto += `\n--- PILAR ${numPilar} ---\n`;
+    
+    preguntas.forEach((pregunta, index) => {
+       const numPregunta = index + 1;
+       const keyPregunta = `Pilar ${numPilar} - Q${numPregunta}`;
+       const keyComentario = `Comentario Pilar ${numPilar} - Q${numPregunta}`;
+       
+       const valor = obtenerValorRadio(keyPregunta);
+       const comentarioElement = document.querySelector(`textarea[name="${keyComentario}"]`);
+       const comentario = comentarioElement ? comentarioElement.value.trim() : "";
+       
+       texto += `Q${numPregunta}: ${pregunta}\n`;
+       texto += `Respuesta: ${valor === "0" ? "0 (Sin responder)" : valor}\n`;
+       if(comentario) texto += `Comentario: ${comentario}\n`;
+       texto += `\n`;
+    });
+  }
+  return texto;
+}
+
+async function copiarRespuestas(){
+  try {
+    await navigator.clipboard.writeText(formatearTexto());
+    alert('Resultados copiados al portapapeles.');
+  } catch(e) { alert('No se pudo copiar automáticamente.'); }
+}
+
+function enviarCorreo(){
+  const email1 = document.getElementById('email1').value.trim();
+  const email2 = document.getElementById('email2').value.trim();
+  if(!email1){ alert('Indique al menos el Correo destinatario 1.'); return; }
+  
+  const empresa = document.getElementById('empresa').value || 'Empresa';
+  const subject = 'Assessment Madurez de Datos - ' + empresa;
+  const texto = formatearTexto();
+  
+  if(texto.length > 8000){
+    alert('Alerta: Debido a la longitud del texto y los comentarios, es probable que se corte en el cliente de correo. Le recomendamos usar la opción "Descargar Matriz CSV" y enviar el archivo adjunto.');
+  }
+  
+  const emails = email2 ? `${email1},${email2}` : email1;
+  const mailto = `mailto:${encodeURIComponent(emails)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(texto)}`;
+  window.location.href = mailto;
+}
+
+// Inicialización
+window.addEventListener('DOMContentLoaded', () => {
+  renderizarPreguntas();
+  inicializarFecha();
+  cargarLocal();
+  actualizarProgreso();
+  form.addEventListener('input', guardarLocal);
+});
+</script>
+</body>
+</html>

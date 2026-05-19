@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Warehouse & BI Assessment Portal</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --azul-accent: #38bdf8;
+      --azul-hover: #0ea5e9;
+      --border-color: #334155;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      padding: 40px 20px;
+    }
+
+    header {
+      margin-bottom: 50px;
+    }
+
+    .logo-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      background: linear-gradient(to right, #ffffff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: clamp(16px, 3vw, 19px);
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .cards-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      justify-content: center;
+      margin-bottom: 50px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 35px 30px;
+      width: 100%;
+      max-width: 380px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--azul-accent);
+      box-shadow: 0 25px 50px rgba(56, 189, 248, 0.1);
+    }
+
+    .lang-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--azul-accent);
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+
+    .card h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+      flex-grow: 1;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background-color: var(--azul-accent);
+      color: #0f172a;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--azul-hover);
+    }
+
+    footer {
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 25px;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        max-width: 100%;
+      }
+      .cards-wrapper {
+        gap: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="logo-icon">📊</div>
+      <h1>Data Maturity Assessment</h1>
+    </header>
+
+    <div class="cards-wrapper">
+      
+      <!-- CARD ESPAÑOL -->
+      <div class="card">
+        <div>
+          <span class="lang-badge">Versión en Español</span>
+          <h2>Discovery Técnico</h2>
+          <p>Formulario interactivo para el levantamiento de requerimientos, volumetría, ETL, gobierno de datos y estimación de esfuerzo en proyectos de DWH Financiero.</p>
+        </div>
+        <a href="assessment_es.html" class="btn">Iniciar Evaluación</a>
+      </div>
+
+      <!-- CARD INGLÉS -->
+      <div class="card">
+        <div>
+          <span class="lang-badge">English Version</span>
+          <h2>Technical Discovery</h2>
+          <p>Interactive scoping questionnaire for data volume, infrastructure, ETL/ELT pipelines, data governance, and effort estimation for Financial DWH deployments.</p>
+        </div>
+        <a href="assessment_en.html" class="btn">Start Scoping</a>
+      </div>
+
+    </div>
+
+    <footer>
+      Daniel Rodr&iacute;guez <a href="https://www.linkedin.com/in/daniel-rodriguez-sv/">Linkedin</a> | <a href="https://github.com/danielrodriguezrivera/">GitHub</a>
+  </div>
+
+</body>
+</html>

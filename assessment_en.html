@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Maturity Assessment</title>
+  <style>
+    :root {
+      --azul: #003A84;
+      --azul-2: #0B4FA3;
+      --celeste: #DDEBFA;
+      --gris-900: #1F2933;
+      --gris-700: #4B5563;
+      --gris-500: #6B7280;
+      --gris-300: #D1D5DB;
+      --gris-200: #E5E7EB;
+      --gris-100: #F3F4F6;
+      --blanco: #FFFFFF;
+      --ambar: #FFB600;
+      --sombra: 0 14px 35px rgba(15, 23, 42, 0.10);
+      --radio: 18px;
+    }
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--gris-900);
+      background: linear-gradient(180deg, #F7FAFC 0%, #EEF2F7 100%);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, rgba(0, 58, 132, 0.97), rgba(11, 79, 163, 0.94));
+      color: white;
+      padding: 44px 5vw 36px;
+    }
+    .hero {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; font-weight: 700; color: #CFE4FF; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.03em; }
+    .subtitle { font-size: 18px; color: #E6F0FF; max-width: 820px; margin: 18px 0 0; }
+    .hero-card { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(10px); border-radius: var(--radio); padding: 22px; }
+    .hero-card h3 { margin: 0 0 12px; font-size: 18px; }
+    .hero-card p { margin: 6px 0; color: #EAF3FF; font-size: 14px; }
+    .legend-box { background: rgba(0,0,0,0.15); padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: #FFF; }
+    .legend-box strong { color: var(--ambar); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.20); color: white; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 700; }
+    .layout { max-width: 1220px; margin: -22px auto 50px; display: grid; grid-template-columns: 285px 1fr; gap: 24px; padding: 0 20px; }
+    aside { position: sticky; top: 18px; align-self: start; background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); border: 1px solid var(--gris-200); overflow: hidden; }
+    .aside-title { padding: 18px 18px 12px; border-bottom: 1px solid var(--gris-200); font-weight: 700; color: var(--azul); }
+    nav a { display: block; padding: 12px 18px; color: var(--gris-700); text-decoration: none; border-bottom: 1px solid #F0F2F5; font-size: 14px; }
+    nav a:hover { color: var(--azul); background: #F8FBFF; }
+    .progress-box { padding: 16px 18px 18px; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--gris-500); margin-bottom: 8px; }
+    .bar { width: 100%; height: 9px; background: var(--gris-200); border-radius: 999px; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--azul), var(--ambar)); transition: width 0.25s ease; }
+    main { min-width: 0; }
+    .panel { background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); border: 1px solid var(--gris-200); padding: 26px; margin-bottom: 22px; }
+    .panel-header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; border-bottom: 1px solid var(--gris-200); padding-bottom: 16px; }
+    .num { min-width: 42px; height: 42px; border-radius: 14px; background: var(--celeste); color: var(--azul); font-weight: 800; display: grid; place-items: center; }
+    h2 { margin: 0; color: var(--azul); font-size: 24px; letter-spacing: -0.02em; }
+    .section-note { margin: 6px 0 0; color: var(--gris-500); font-size: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-weight: 700; color: var(--gris-900); margin-bottom: 7px; font-size: 14px; }
+    input[type="text"], input[type="date"], input[type="email"], textarea { width: 100%; border: 1px solid var(--gris-300); border-radius: 12px; padding: 12px 13px; font: inherit; color: var(--gris-900); background: #FFFFFF; outline: none; transition: border 0.18s ease, box-shadow 0.18s ease; }
+    input:focus, textarea:focus { border-color: var(--azul-2); box-shadow: 0 0 0 4px rgba(11, 79, 163, 0.10); }
+    
+    /* RADIO BUTTON LIKERT STYLES */
+    .likert-group { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .likert-option { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; background: var(--gris-100); border: 1px solid var(--gris-300); border-radius: 999px; cursor: pointer; transition: all 0.2s ease; font-weight: 600; font-size: 14px; color: var(--gris-700); }
+    .likert-option:hover { background: var(--celeste); border-color: var(--azul); color: var(--azul); }
+    .likert-option input[type="radio"] { margin: 0; cursor: pointer; accent-color: var(--azul); width: 16px; height: 16px; }
+    .likert-option.selected { background: var(--celeste); border-color: var(--azul); color: var(--azul); }
+    
+    .comment-box { min-height: 60px; resize: vertical; font-size: 14px; }
+    
+    .question-card { background: #FBFCFE; border: 1px solid #E8EDF5; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .question-card:last-child { margin-bottom: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    button { appearance: none; border: none; border-radius: 13px; padding: 12px 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12); }
+    .btn-primary { background: var(--azul); color: white; }
+    .btn-secondary { background: #EEF2F7; color: var(--gris-900); }
+    .btn-accent { background: var(--ambar); color: #1F2933; }
+    .btn-danger { background: #FEF2F2; color: #991B1B; }
+    .warning { margin-top: 14px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 14px; padding: 13px 15px; font-size: 14px; }
+    .footer { text-align: center; color: var(--gris-500); font-size: 12px; padding: 16px 0 40px; }
+    
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .layout { grid-template-columns: 1fr; margin-top: 18px; } aside { position: static; } .grid-2 { grid-template-columns: 1fr; } }
+    @media print { aside, .actions, .warning { display: none !important; } .layout { display: block; margin: 0; padding: 0; } .panel { box-shadow: none; break-inside: avoid; } header { padding: 24px; } body { background: white; } }
+  </style>
+</head>
+<body>
+  <header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Executive Evaluation</div>
+        <h1>Assessment: Organizational Data Maturity</h1>
+        <p class="subtitle">Structured diagnostic across 6 key pillars to measure how your organization captures, manages, protects, and extracts value from information.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Instructions</h3>
+        <p>Select the value that best represents your company's current situation. If no option is selected, <strong>a default value of 0 will be assigned</strong>.</p>
+        <div class="legend-box">
+          <strong>1</strong> = Non-existent / Reactive<br>
+          <strong>2</strong> = Initial / Siloed (Isolated efforts)<br>
+          <strong>3</strong> = Defined / Proactive (Written rules)<br>
+          <strong>4</strong> = Managed / Advanced (Company DNA)<br>
+          <strong>5</strong> = Optimized / Leader (Automated)
+        </div>
+      </div>
+    </section>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="aside-title">Maturity Pillars</div>
+      <nav>
+        <a href="#pilar1">1. Strategy & Leadership</a>
+        <a href="#pilar2">2. Culture & People</a>
+        <a href="#pilar3">3. Governance & Security</a>
+        <a href="#pilar4">4. Quality & Processes</a>
+        <a href="#pilar5">5. Tech & Architecture</a>
+        <a href="#pilar6">6. Analytics & AI</a>
+        <a href="#envio">7. Export & Send</a>
+      </nav>
+      <div class="progress-box">
+        <div class="progress-meta"><span>Progress (60 questions)</span><strong id="progressText">0%</strong></div>
+        <div class="bar"><span id="progressBar"></span></div>
+      </div>
+    </aside>
+    <main>
+      <form id="diagnosticoForm">
+        
+        <section class="panel" id="datos-generales">
+          <div class="panel-header"><div class="num">ℹ️</div><div><h2>Evaluation Context</h2><p class="section-note">Company information and evaluator details.</p></div></div>
+          <div class="grid-2">
+            <div class="field"><label for="empresa">Company Name</label><input id="empresa" name="Company" type="text" placeholder="e.g. XYZ Corporation" /></div>
+            <div class="field"><label for="fecha">Evaluation Date</label><input id="fecha" name="Date" type="date" /></div>
+            <div class="field"><label for="responsable">Evaluator</label><input id="responsable" name="Evaluator" type="text" placeholder="Name and Title" /></div>
+            <div class="field"><label for="area">Department / Area</label><input id="area" name="Department" type="text" placeholder="e.g. Management, IT, Operations" /></div>
+          </div>
+        </section>
+
+        <section class="panel" id="pilar1"><div class="panel-header"><div class="num">1</div><div><h2>Strategy and Leadership</h2><p class="section-note">Executive commitment and alignment of data with business objectives.</p></div></div><div id="preguntas-pilar1"></div></section>
+        <section class="panel" id="pilar2"><div class="panel-header"><div class="num">2</div><div><h2>Culture and People</h2><p class="section-note">Data literacy, talent, and organizational collaboration.</p></div></div><div id="preguntas-pilar2"></div></section>
+        <section class="panel" id="pilar3"><div class="panel-header"><div class="num">3</div><div><h2>Governance, Security, and Compliance</h2><p class="section-note">Control, protection, regulatory compliance, and democratized access.</p></div></div><div id="preguntas-pilar3"></div></section>
+        <section class="panel" id="pilar4"><div class="panel-header"><div class="num">4</div><div><h2>Data Quality and Processes</h2><p class="section-note">Reliability, accuracy, master data management, and information lifecycle.</p></div></div><div id="preguntas-pilar4"></div></section>
+        <section class="panel" id="pilar5"><div class="panel-header"><div class="num">5</div><div><h2>Technology and Architecture</h2><p class="section-note">Tools, cloud platforms, scalability, and integration (ETL/ELT).</p></div></div><div id="preguntas-pilar5"></div></section>
+        <section class="panel" id="pilar6"><div class="panel-header"><div class="num">6</div><div><h2>Analytics and Artificial Intelligence</h2><p class="section-note">Analytical sophistication (predictive/prescriptive), automation, and monetization.</p></div></div><div id="preguntas-pilar6"></div></section>
+
+        <section class="panel" id="envio">
+          <div class="panel-header"><div class="num">7</div><div><h2>Results and Export</h2><p class="section-note">Download the evaluation matrix for analysis or send it to your team.</p></div></div>
+          <div class="grid-2" style="margin-top: 18px;">
+            <div class="field"><label for="email1">Recipient Email 1</label><input id="email1" type="email" placeholder="example1@company.com" /></div>
+            <div class="field"><label for="email2">Recipient Email 2 (Optional)</label><input id="email2" type="email" placeholder="example2@company.com" /></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-accent" onclick="descargarCsv()">Download CSV Matrix</button>
+            <button type="button" class="btn-primary" onclick="enviarCorreo()">Send Summary via Email</button>
+            <button type="button" class="btn-secondary" onclick="copiarRespuestas()">Copy Text</button>
+            <button type="button" class="btn-danger" onclick="limpiarFormulario()">Clear Form</button>
+          </div>
+        </section>
+      </form>
+      <div class="footer">Static Form · Data Maturity Assessment (6 Pillars x 10 Questions)</div>
+    </main>
+  </div>
+
+<script>
+// ==========================================
+// QUESTION CONFIGURATION (60 total)
+// ==========================================
+const matrizPreguntas = {
+  "pilar1": [
+    "Is there a formally documented, updated data strategy communicated throughout the organization?",
+    "Is the data strategy directly linked to business objectives (increase sales, reduce costs, etc.)?",
+    "Is there a specific and recurring annual budget allocated to data initiatives, infrastructure, and talent?",
+    "Does top management (C-Level) actively sponsor, promote, and participate in data-driven initiatives?",
+    "Is there a clearly defined executive leader responsible for data at the organizational level (e.g., Chief Data Officer)?",
+    "Are strategic decisions at all levels made based on empirical evidence rather than intuition?",
+    "Have KPIs been defined to measure commercial success and Return on Investment (ROI) of data projects?",
+    "Does the company have a short, medium, and long-term roadmap to evolve its analytical maturity?",
+    "Does the organization formally recognize and treat data as a strategic asset and competitive differentiator?",
+    "Is the strategy periodically evaluated and adjusted based on market changes and new technologies?"
+  ],
+  "pilar2": [
+    "Is there a continuous training or 'data literacy' program designed for non-technical employees?",
+    "Do business area employees feel comfortable reading, interpreting, and arguing with data in their daily work?",
+    "Are roles clearly defined in the data ecosystem (Data Stewards, Data Engineers, Data Scientists)?",
+    "Are there attractive career and professional development plans to retain specialized technical talent?",
+    "Is collaboration and knowledge sharing about data actively encouraged across departments, avoiding silos?",
+    "Does the organizational culture promote experimentation and not penalize failures when testing new hypotheses with data?",
+    "Is there an internal Community of Practice or Center of Excellence (CoE) dedicated to sharing analytical best practices?",
+    "Does the company recognize and reward (financially or professionally) teams that achieve efficiencies using data?",
+    "Is access to information democratized under a self-service BI model, allowing users to generate their own reports?",
+    "Is there fluid and frictionless collaboration between IT and business units on data projects?"
+  ],
+  "pilar3": [
+    "Is there a formal cross-departmental data governance committee that meets regularly to make policy decisions?",
+    "Are policies dictating who can access what data, how, and under what conditions documented and automated?",
+    "Is there a corporate data catalog or data dictionary that centralizes the meaning, ownership, and classification of information?",
+    "Are there rigorous protocols for classifying data according to its confidentiality level (e.g., public, internal, restricted)?",
+    "Does the organization strictly comply with applicable local and international privacy regulations (e.g., GDPR)?",
+    "Are periodic technological audits performed to monitor data access and detect anomalous behaviors or internal risks?",
+    "Is sensitive data or Personally Identifiable Information (PII) masked, anonymized, and encrypted in transit and at rest?",
+    "Is there an incident response plan clearly documented and rehearsed in case of a cyber breach or data leak?",
+    "Is the information lifecycle properly managed, applying automated retention and secure disposal policies?",
+    "Do business users trust security policies, feeling they protect the company without unjustifiably blocking operational agility?"
+  ],
+  "pilar4": [
+    "Have standardized rules and clear metrics been defined to evaluate data quality (accuracy, completeness, consistency, timeliness)?",
+    "Are there automated tools and processes to continuously monitor data quality and generate early warnings?",
+    "Are quality issues proactively resolved at the source rather than being manually 'patched' in final reports?",
+    "Does the company have a mature Master Data Management (MDM) system for critical entities like customers, products, and suppliers?",
+    "Is there a consolidated, reliable 'Single Source of Truth' unanimously recognized by all areas of the company?",
+    "Are the standard operating procedures for creating, modifying, and deleting key records in systems documented?",
+    "Are data cleansing, enrichment, and deduplication routines executed systematically and regularly?",
+    "Do business users have formal and fast channels to report discrepancies, errors, or anomalies found in the data?",
+    "Does the organization measure and quantify the financial impact or operational cost associated with poor data quality?",
+    "Is there complete traceability (data lineage) that allows quickly understanding where data comes from and its transformations?"
+  ],
+  "pilar5": [
+    "Is the current data architecture designed to be highly scalable and flexible, smoothly supporting exponential data volume growth?",
+    "Is modern cloud-based infrastructure used (e.g., Data Lake, Cloud Data Warehouse, Lakehouse architectures)?",
+    "Are all critical transactional systems (ERP, CRM, core systems) integrated and sending information to the central analytics platform?",
+    "Are extraction, transformation, and loading (ETL/ELT) processes fully automated, minimizing manual execution?",
+    "Does the technological infrastructure have the capacity to ingest and process data in real-time (streaming) for required use cases?",
+    "Are visualization tools (BI) connected directly to certified and semantically optimized datasets?",
+    "Does the technical team use Infrastructure as Code (IaC) and DataOps methodologies (CI/CD) for rapid solution deployment?",
+    "Is the technical architecture capable of storing, processing, and unifying structured (tables), semi-structured (JSON), and unstructured (images, text) data?",
+    "Are there financial monitoring tools (FinOps) to optimize and control cloud processing and storage costs?",
+    "Is there a proven strategy for automated backups and Disaster Recovery Plan (DRP) specifically for data ecosystems?"
+  ],
+  "pilar6": [
+    "Has the company matured beyond descriptive analytics (what happened) and uses diagnostic analytics to understand root causes (why it happened)?",
+    "Are predictive analytics models developed and consumed regularly to anticipate scenarios (e.g., future demand, customer churn probability)?",
+    "Are there consolidated use cases of prescriptive analytics, where systems automatically recommend the best action to take?",
+    "Are Machine Learning models taken to a production environment in a standardized, automated, and scalable way (MLOps)?",
+    "Is the performance of algorithmic models in production continuously monitored (model drift) to retrain them and prevent accuracy loss?",
+    "Is the organization actively exploring or implementing Generative Artificial Intelligence tools to optimize employee productivity?",
+    "Are analytical insights and AI recommendations integrated directly into operational software and users' daily workflows (Embedded Analytics)?",
+    "Do data scientists have secure workspaces, with quick access to clean data and elastic on-demand computing capacity?",
+    "Is the specific financial profitability of projects involving Artificial Intelligence and Machine Learning systematically measured and documented?",
+    "Does the organization have ethical 'Responsible AI' guidelines to ensure models are fair, transparent, explainable, and unbiased?"
+  ]
+};
+
+const form = document.getElementById('diagnosticoForm');
+const storageKey = 'data_maturity_assessment_en_v1';
+
+// ==========================================
+// FORM RENDERING
+// ==========================================
+function renderizarPreguntas() {
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const contenedor = document.getElementById(`preguntas-${pilarId}`);
+    let html = '';
+    
+    preguntas.forEach((pregunta, index) => {
+      const numPilar = pilarId.replace('pilar', '');
+      const numPregunta = index + 1;
+      const nombreInput = `Pillar ${numPilar} - Q${numPregunta}`;
+      const nombreComentario = `Comment Pillar ${numPilar} - Q${numPregunta}`;
+      
+      let radiosHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        radiosHtml += `
+          <label class="likert-option">
+            <input type="radio" name="${nombreInput}" value="${i}"> ${i}
+          </label>
+        `;
+      }
+      
+      html += `
+        <div class="question-card">
+          <div class="field">
+            <label>${numPregunta}. ${pregunta}</label>
+            <div class="likert-group">${radiosHtml}</div>
+            <textarea name="${nombreComentario}" class="comment-box" placeholder="Add comments, justification, or description for this answer (Optional)..."></textarea>
+          </div>
+        </div>
+      `;
+    });
+    if (contenedor) contenedor.innerHTML = html;
+  }
+}
+
+// Dynamic styles for clicked labels
+form.addEventListener('change', (e) => {
+  if (e.target.type === 'radio') {
+    const radiosDelGrupo = document.querySelectorAll(`input[name="${e.target.name}"]`);
+    radiosDelGrupo.forEach(r => r.parentElement.classList.remove('selected'));
+    e.target.parentElement.classList.add('selected');
+  }
+});
+
+// ==========================================
+// DATA AND STATE LOGIC
+// ==========================================
+function inicializarFecha(){const f=document.getElementById('fecha');if(f&&!f.value){f.valueAsDate=new Date();}}
+
+function obtenerValorRadio(nombreGrupo) {
+  const seleccionado = document.querySelector(`input[name="${nombreGrupo}"]:checked`);
+  return seleccionado ? seleccionado.value : "0";
+}
+
+function actualizarProgreso(){
+  let respondidos = 0;
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    preguntas.forEach((p, index) => {
+       if(obtenerValorRadio(`Pillar ${numPilar} - Q${index+1}`) !== "0") { respondidos++; }
+    });
+  }
+  const porcentaje = Math.round((respondidos / 60) * 100);
+  document.getElementById('progressBar').style.width = porcentaje + '%';
+  document.getElementById('progressText').textContent = porcentaje + '%';
+}
+
+function guardarLocal(){
+  const data = {};
+  document.querySelectorAll('input[type="text"], input[type="date"], input[type="email"]').forEach(el => data[el.id] = el.value);
+  document.querySelectorAll('input[type="radio"]:checked').forEach(el => data[el.name] = el.value);
+  document.querySelectorAll('textarea').forEach(el => data[el.name] = el.value);
+  localStorage.setItem(storageKey, JSON.stringify(data));
+  actualizarProgreso();
+}
+
+function cargarLocal(){
+  const raw = localStorage.getItem(storageKey);
+  if(!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    document.querySelectorAll('input[type="text"], input[type="date"], input[type="email"]').forEach(el => { if(data[el.id] !== undefined) el.value = data[el.id]; });
+    document.querySelectorAll('input[type="radio"]').forEach(el => { 
+      if(data[el.name] === el.value) { 
+        el.checked = true; 
+        el.parentElement.classList.add('selected'); 
+      } 
+    });
+    document.querySelectorAll('textarea').forEach(el => { if(data[el.name] !== undefined) el.value = data[el.name]; });
+  } catch(e) { console.warn(e); }
+}
+
+function limpiarFormulario(){
+  if(!confirm('Do you want to clear all answers and start over?')) return;
+  form.reset();
+  document.querySelectorAll('.likert-option').forEach(el => el.classList.remove('selected'));
+  localStorage.removeItem(storageKey);
+  inicializarFecha();
+  actualizarProgreso();
+}
+
+// ==========================================
+// EXPORTING (CSV AND EMAIL)
+// ==========================================
+function nombreArchivo(ext){
+  const empresa = (document.getElementById('empresa').value || 'Company').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+  const fecha = new Date().toISOString().slice(0,10);
+  return `data_assessment_${empresa}_${fecha}.${ext}`;
+}
+
+function descargarArchivo(nombre, contenido, tipo){
+  const blob = new Blob([contenido], {type: tipo});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function descargarCsv() {
+  let csv = '\uFEFF'; // BOM for Excel encoding
+  csv += 'Pillar,Question,Score (0 to 5),Comments and Descriptions\n';
+  
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    const nombrePilar = `Pillar ${numPilar}`;
+    
+    preguntas.forEach((pregunta, index) => {
+       const keyPregunta = `Pillar ${numPilar} - Q${index + 1}`;
+       const keyComentario = `Comment Pillar ${numPilar} - Q${index + 1}`;
+       
+       const valor = obtenerValorRadio(keyPregunta);
+       const comentarioElement = document.querySelector(`textarea[name="${keyComentario}"]`);
+       const comentario = comentarioElement ? comentarioElement.value.replace(/"/g, '""').replace(/\n/g, ' ') : "";
+       
+       csv += `"${nombrePilar}","${pregunta.replace(/"/g, '""')}","${valor}","${comentario}"\n`;
+    });
+  }
+  descargarArchivo(nombreArchivo('csv'), csv, 'text/csv;charset=utf-8');
+}
+
+function formatearTexto(){
+  const empresa = document.getElementById('empresa').value || 'Not specified';
+  const fecha = document.getElementById('fecha').value || '';
+  const evaluador = document.getElementById('responsable').value || '';
+  
+  let texto = `DATA MATURITY ASSESSMENT\nCompany: ${empresa}\nDate: ${fecha}\nEvaluator: ${evaluador}\n=========================================\n\n`;
+  
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    texto += `\n--- PILLAR ${numPilar} ---\n`;
+    
+    preguntas.forEach((pregunta, index) => {
+       const numPregunta = index + 1;
+       const keyPregunta = `Pillar ${numPilar} - Q${numPregunta}`;
+       const keyComentario = `Comment Pillar ${numPilar} - Q${numPregunta}`;
+       
+       const valor = obtenerValorRadio(keyPregunta);
+       const comentarioElement = document.querySelector(`textarea[name="${keyComentario}"]`);
+       const comentario = comentarioElement ? comentarioElement.value.trim() : "";
+       
+       texto += `Q${numPregunta}: ${pregunta}\n`;
+       texto += `Answer: ${valor === "0" ? "0 (Unanswered)" : valor}\n`;
+       if(comentario) texto += `Comment: ${comentario}\n`;
+       texto += `\n`;
+    });
+  }
+  return texto;
+}
+
+async function copiarRespuestas(){
+  try {
+    await navigator.clipboard.writeText(formatearTexto());
+    alert('Results copied to clipboard.');
+  } catch(e) { alert('Could not copy automatically.'); }
+}
+
+function enviarCorreo(){
+  const email1 = document.getElementById('email1').value.trim();
+  const email2 = document.getElementById('email2').value.trim();
+  if(!email1){ alert('Please indicate at least Recipient Email 1.'); return; }
+  
+  const empresa = document.getElementById('empresa').value || 'Company';
+  const subject = 'Data Maturity Assessment - ' + empresa;
+  const texto = formatearTexto();
+  
+  if(texto.length > 8000){
+    alert('Alert: Due to the length of the text and comments, it might get cut off in your email client. We recommend using the "Download CSV Matrix" option and attaching the file.');
+  }
+  
+  const emails = email2 ? `${email1},${email2}` : email1;
+  const mailto = `mailto:${encodeURIComponent(emails)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(texto)}`;
+  window.location.href = mailto;
+}
+
+// Initialization
+window.addEventListener('DOMContentLoaded', () => {
+  renderizarPreguntas();
+  inicializarFecha();
+  cargarLocal();
+  actualizarProgreso();
+  form.addEventListener('input', guardarLocal);
+});
+</script>
+</body>
+</html>

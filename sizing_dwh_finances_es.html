@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discovery Técnico: Data Warehouse Financiero</title>
+  <style>
+    :root {
+      --azul: #003A84;
+      --azul-2: #0B4FA3;
+      --celeste: #DDEBFA;
+      --gris-900: #1F2933;
+      --gris-700: #4B5563;
+      --gris-500: #6B7280;
+      --gris-300: #D1D5DB;
+      --gris-200: #E5E7EB;
+      --gris-100: #F3F4F6;
+      --blanco: #FFFFFF;
+      --ambar: #FFB600;
+      --sombra: 0 14px 35px rgba(15, 23, 42, 0.10);
+      --radio: 18px;
+    }
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--gris-900);
+      background: linear-gradient(180deg, #F7FAFC 0%, #EEF2F7 100%);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, rgba(0, 58, 132, 0.97), rgba(11, 79, 163, 0.94));
+      color: white;
+      padding: 44px 5vw 36px;
+    }
+    .hero {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; font-weight: 700; color: #CFE4FF; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.03em; }
+    .subtitle { font-size: 18px; color: #E6F0FF; max-width: 820px; margin: 18px 0 0; }
+    .hero-card { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(10px); border-radius: var(--radio); padding: 22px; }
+    .hero-card h3 { margin: 0 0 12px; font-size: 18px; }
+    .hero-card p { margin: 6px 0; color: #EAF3FF; font-size: 14px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.20); color: white; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 700; }
+    .layout { max-width: 1220px; margin: -22px auto 50px; display: grid; grid-template-columns: 285px 1fr; gap: 24px; padding: 0 20px; }
+    aside { position: sticky; top: 18px; align-self: start; background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); border: 1px solid var(--gris-200); overflow: hidden; }
+    .aside-title { padding: 18px 18px 12px; border-bottom: 1px solid var(--gris-200); font-weight: 700; color: var(--azul); }
+    nav a { display: block; padding: 12px 18px; color: var(--gris-700); text-decoration: none; border-bottom: 1px solid #F0F2F5; font-size: 14px; }
+    nav a:hover { color: var(--azul); background: #F8FBFF; }
+    .progress-box { padding: 16px 18px 18px; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--gris-500); margin-bottom: 8px; }
+    .bar { width: 100%; height: 9px; background: var(--gris-200); border-radius: 999px; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--azul), var(--ambar)); transition: width 0.25s ease; }
+    main { min-width: 0; }
+    .panel { background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); border: 1px solid var(--gris-200); padding: 26px; margin-bottom: 22px; }
+    .panel-header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; border-bottom: 1px solid var(--gris-200); padding-bottom: 16px; }
+    .num { min-width: 42px; height: 42px; border-radius: 14px; background: var(--celeste); color: var(--azul); font-weight: 800; display: grid; place-items: center; }
+    h2 { margin: 0; color: var(--azul); font-size: 24px; letter-spacing: -0.02em; }
+    .section-note { margin: 6px 0 0; color: var(--gris-500); font-size: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-weight: 700; color: var(--gris-900); margin-bottom: 7px; font-size: 14px; }
+    input[type="text"], input[type="date"], input[type="email"], textarea { width: 100%; border: 1px solid var(--gris-300); border-radius: 12px; padding: 12px 13px; font: inherit; color: var(--gris-900); background: #FFFFFF; outline: none; transition: border 0.18s ease, box-shadow 0.18s ease; }
+    input:focus, textarea:focus { border-color: var(--azul-2); box-shadow: 0 0 0 4px rgba(11, 79, 163, 0.10); }
+    .textarea-lg { min-height: 80px; resize: vertical; font-size: 14px; }
+    .question-card { background: #FBFCFE; border: 1px solid #E8EDF5; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .question-card:last-child { margin-bottom: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    button { appearance: none; border: none; border-radius: 13px; padding: 12px 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12); }
+    .btn-primary { background: var(--azul); color: white; }
+    .btn-secondary { background: #EEF2F7; color: var(--gris-900); }
+    .btn-accent { background: var(--ambar); color: #1F2933; }
+    .btn-danger { background: #FEF2F2; color: #991B1B; }
+    .warning { margin-top: 14px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 14px; padding: 13px 15px; font-size: 14px; }
+    .footer { text-align: center; color: var(--gris-500); font-size: 12px; padding: 16px 0 40px; }
+    
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .layout { grid-template-columns: 1fr; margin-top: 18px; } aside { position: static; } .grid-2 { grid-template-columns: 1fr; } }
+    @media print { aside, .actions, .warning { display: none !important; } .layout { display: block; margin: 0; padding: 0; } .panel { box-shadow: none; break-inside: avoid; } header { padding: 24px; } body { background: white; } }
+  </style>
+</head>
+<body>
+  <header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Evaluación Técnica de Arquitectura</div>
+        <h1>Discovery: Data Warehouse Financiero</h1>
+        <p class="subtitle">Cuestionario técnico enfocado en levantar los requerimientos de infraestructura, volumetría, complejidad de integración y seguridad para la implementación.</p>
+        <div class="pill-row">
+            <span class="pill">Volumetría</span>
+            <span class="pill">Orígenes (ETL)</span>
+            <span class="pill">Modelado</span>
+            <span class="pill">Seguridad & Gobierno</span>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>Instrucciones</h3>
+        <p>A diferencia de un assessment general, este formulario recopila <strong>datos técnicos abiertos</strong>.</p>
+        <p>Describa con el mayor detalle posible la situación actual en los campos de texto. Si desconoce un dato exacto, puede indicar un estimado o colocar "TBD" (Por definir).</p>
+      </div>
+    </section>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="aside-title">Pilares de Dimensionamiento</div>
+      <nav>
+        <a href="#pilar1">1. Volumetría y Storage</a>
+        <a href="#pilar2">2. Orígenes e Ingesta</a>
+        <a href="#pilar3">3. Complejidad ETL/ELT</a>
+        <a href="#pilar4">4. Modelado y Estructura</a>
+        <a href="#pilar5">5. Consumo y BI</a>
+        <a href="#pilar6">6. Seguridad y Continuidad</a>
+        <a href="#envio">7. Exportar Resultados</a>
+      </nav>
+      <div class="progress-box">
+        <div class="progress-meta"><span>Progreso (Respuestas)</span><strong id="progressText">0%</strong></div>
+        <div class="bar"><span id="progressBar"></span></div>
+      </div>
+    </aside>
+    <main>
+      <form id="diagnosticoForm">
+        
+        <section class="panel" id="datos-generales">
+          <div class="panel-header"><div class="num">ℹ️</div><div><h2>Contexto del Proyecto</h2><p class="section-note">Datos de la empresa y técnico responsable del levantamiento.</p></div></div>
+          <div class="grid-2">
+            <div class="field"><label for="empresa">Nombre de la Empresa o Cliente</label><input id="empresa" name="Empresa" type="text" placeholder="Ej. Corporación Financiera XYZ" /></div>
+            <div class="field"><label for="fecha">Fecha de Discovery</label><input id="fecha" name="Fecha" type="date" /></div>
+            <div class="field"><label for="responsable">Arquitecto / Consultor Responsable</label><input id="responsable" name="Responsable" type="text" placeholder="Nombre completo" /></div>
+            <div class="field"><label for="area">Nube o Infraestructura de destino esperada</label><input id="area" name="Infraestructura" type="text" placeholder="Ej. Azure (Fabric / Synapse), AWS, GCP, On-Premise" /></div>
+          </div>
+        </section>
+
+        <section class="panel" id="pilar1"><div class="panel-header"><div class="num">1</div><div><h2>Volumetría y Almacenamiento</h2><p class="section-note">Define el tamaño de la base de datos o Data Lake y los costos de storage.</p></div></div><div id="preguntas-pilar1"></div></section>
+        <section class="panel" id="pilar2"><div class="panel-header"><div class="num">2</div><div><h2>Orígenes de Datos e Ingesta</h2><p class="section-note">Define la arquitectura de conectividad y las herramientas requeridas.</p></div></div><div id="preguntas-pilar2"></div></section>
+        <section class="panel" id="pilar3"><div class="panel-header"><div class="num">3</div><div><h2>Complejidad de Transformación</h2><p class="section-note">Determina el esfuerzo de ingeniería de datos y el poder de cómputo (ETL/ELT).</p></div></div><div id="preguntas-pilar3"></div></section>
+        <section class="panel" id="pilar4"><div class="panel-header"><div class="num">4</div><div><h2>Modelado de Datos y Estructura</h2><p class="section-note">Ayuda a dimensionar la complejidad del diseño relacional/dimensional.</p></div></div><div id="preguntas-pilar4"></div></section>
+        <section class="panel" id="pilar5"><div class="panel-header"><div class="num">5</div><div><h2>Consumo, Concurrencia y BI</h2><p class="section-note">Define la capacidad de procesamiento del DWH para los usuarios finales.</p></div></div><div id="preguntas-pilar5"></div></section>
+        <section class="panel" id="pilar6"><div class="panel-header"><div class="num">6</div><div><h2>Seguridad, Gobierno y Continuidad</h2><p class="section-note">Define la infraestructura de acceso, protección y planes de contingencia.</p></div></div><div id="preguntas-pilar6"></div></section>
+
+        <section class="panel" id="envio">
+          <div class="panel-header"><div class="num">7</div><div><h2>Resultados y Exportación</h2><p class="section-note">Descargue el documento de requerimientos para elaborar la arquitectura técnica.</p></div></div>
+          <div class="grid-2" style="margin-top: 18px;">
+            <div class="field"><label for="email1">Correo destinatario 1</label><input id="email1" type="email" placeholder="ejemplo1@empresa.com" /></div>
+            <div class="field"><label for="email2">Correo destinatario 2 (Opcional)</label><input id="email2" type="email" placeholder="ejemplo2@empresa.com" /></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-accent" onclick="descargarCsv()">Descargar CSV de Requerimientos</button>
+            <button type="button" class="btn-primary" onclick="enviarCorreo()">Enviar resumen por Correo</button>
+            <button type="button" class="btn-secondary" onclick="copiarRespuestas()">Copiar texto</button>
+            <button type="button" class="btn-danger" onclick="limpiarFormulario()">Limpiar formulario</button>
+          </div>
+        </section>
+      </form>
+      <div class="footer">Formulario estático · Discovery Técnico Data Warehouse Financiero</div>
+    </main>
+  </div>
+
+<script>
+// ==========================================
+// CONFIGURACIÓN DE PREGUNTAS TÉCNICAS (29 en total)
+// ==========================================
+const matrizPreguntas = {
+  "pilar1": [
+    "¿Cuál es el volumen actual estimado de los datos financieros históricos que se migrarán (en GB/TB o en cantidad de millones de registros)?",
+    "¿Cuántos años de historia financiera necesitan migrarse en la carga inicial?",
+    "¿Cuántos años de historia deben mantenerse 'en caliente' (disponibles para consulta rápida) versus 'en frío' (datos archivados)?",
+    "¿Cuál es la tasa de crecimiento anual proyectada de los datos transaccionales financieros?",
+    "¿El despliegue será 100% en la Nube (Azure, AWS, GCP), Local (On-Premise) o en una arquitectura Híbrida?"
+  ],
+  "pilar2": [
+    "¿Cuántos y cuáles son los sistemas de origen que alimentarán el DWH (ej. SAP, Oracle, Dynamics 365, Salesforce, a medida)?",
+    "¿Qué tecnologías de base de datos utilizan estos orígenes (SQL Server, Oracle, PostgreSQL, archivos planos, APIs REST)?",
+    "¿El acceso a los orígenes permite consultas directas o se requiere ingestar a través de réplicas, archivos exportados o APIs?",
+    "¿Existen sistemas 'Legacy' u hojas de cálculo (Excels) manuales que también deben integrarse automatizadamente?",
+    "¿Cuál es la ventana de tiempo nocturna (Batch Window) disponible para extraer datos sin afectar el rendimiento del ERP?",
+    "¿Algún caso de uso requiere procesamiento en tiempo real (Streaming) o micro-lotes, o las cargas diarias nocturnas son suficientes?"
+  ],
+  "pilar3": [
+    "¿Existen lógicas de negocio complejas ('quemadas' en Excels o reportes) que deben reescribirse en el pipeline de datos?",
+    "¿El sistema debe consolidar múltiples planes de cuentas (Chart of Accounts) de diferentes subsidiarias/ERPs en un catálogo unificado?",
+    "¿El DWH debe calcular conversiones multi-moneda de forma histórica y al tipo de cambio de cierre (manejo de tablas de tipos de cambio)?",
+    "¿El proceso de integración debe soportar 'cargas incrementales' (CDC) para extraer solo lo modificado o se harán cargas completas (Full)?",
+    "¿Qué nivel de limpieza, enriquecimiento o deduplicación de datos maestros (ej. clientes, proveedores) se implementará en el ETL?"
+  ],
+  "pilar4": [
+    "¿Cuántas 'Tablas de Hechos' principales se identifican a priori (ej. Libro Mayor, Cuentas Pagar/Cobrar, Activos Fijos)?",
+    "¿Qué nivel de granularidad se requiere? (¿Solo saldos consolidados o detalle exacto a nivel de línea de asiento contable y factura?)",
+    "¿Cuántas 'Dimensiones' existen y cuántas requerirán control de Dimensiones Lentamente Cambiantes (SCD - Tipo 2) para preservar la historia?",
+    "¿Se requiere manejar jerarquías financieras complejas o desbalanceadas (padre-hijo) que cambian dinámicamente con el tiempo?"
+  ],
+  "pilar5": [
+    "¿Cuántos usuarios consumirán información del DWH y cuántos de ellos serán usuarios concurrentes en momentos pico (ej. cierres contables)?",
+    "¿Qué herramientas de Business Intelligence se conectarán al modelo (Power BI, Tableau, Qlik, Excel mediante conexión directa)?",
+    "¿Cuáles son los Acuerdos de Nivel de Servicio (SLA) esperados para el tiempo de respuesta de los reportes (ej. renders < 3 segundos)?",
+    "¿Existen herramientas de terceros, aplicaciones financieras (EPM) o modelos de Machine Learning que consumirán datos directos del DWH?"
+  ],
+  "pilar6": [
+    "¿Qué nivel de granularidad en seguridad se requiere? (¿Seguridad a Nivel de Fila - RLS para limitar por país o centro de costo?)",
+    "¿Existen requerimientos estrictos de enmascaramiento dinámico o cifrado de campos específicos (ej. sueldos, PII)?",
+    "¿Cuáles son los requerimientos normativos sobre retención y eliminación de datos a largo plazo?",
+    "¿Cuál es el RTO (tiempo máximo caído) y el RPO (pérdida de datos máxima) en caso de desastre durante un cierre de mes?",
+    "¿El modelo debe mantener una trazabilidad (Data Lineage) y pistas de auditoría documentando quién y cuándo modificó tablas críticas?"
+  ]
+};
+
+const form = document.getElementById('diagnosticoForm');
+const storageKey = 'dwh_financiero_discovery_v1';
+let totalPreguntas = 0;
+
+// ==========================================
+// RENDERIZADO DEL FORMULARIO ABIERTO
+// ==========================================
+function renderizarPreguntas() {
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const contenedor = document.getElementById(`preguntas-${pilarId}`);
+    let html = '';
+    
+    preguntas.forEach((pregunta, index) => {
+      totalPreguntas++;
+      const numPilar = pilarId.replace('pilar', '');
+      const numPregunta = index + 1;
+      const nombreInput = `Pilar ${numPilar} - Q${numPregunta}`;
+      
+      html += `
+        <div class="question-card">
+          <div class="field">
+            <label>${numPregunta}. ${pregunta}</label>
+            <textarea name="${nombreInput}" class="textarea-lg respuesta-tecnica" placeholder="Describa el requerimiento, estado actual o arquitectura aquí..."></textarea>
+          </div>
+        </div>
+      `;
+    });
+    if (contenedor) contenedor.innerHTML = html;
+  }
+}
+
+// ==========================================
+// LÓGICA DE DATOS Y ESTADO
+// ==========================================
+function inicializarFecha(){const f=document.getElementById('fecha');if(f&&!f.value){f.valueAsDate=new Date();}}
+
+function actualizarProgreso(){
+  const textareas = document.querySelectorAll('.respuesta-tecnica');
+  let respondidos = 0;
+  textareas.forEach(t => {
+     if(t.value.trim() !== '') respondidos++;
+  });
+  const porcentaje = totalPreguntas > 0 ? Math.round((respondidos / totalPreguntas) * 100) : 0;
+  document.getElementById('progressBar').style.width = porcentaje + '%';
+  document.getElementById('progressText').textContent = porcentaje + '%';
+}
+
+function guardarLocal(){
+  const data = {};
+  document.querySelectorAll('input[type="text"], input[type="date"], input[type="email"]').forEach(el => data[el.id] = el.value);
+  document.querySelectorAll('.respuesta-tecnica').forEach(el => data[el.name] = el.value);
+  localStorage.setItem(storageKey, JSON.stringify(data));
+  actualizarProgreso();
+}
+
+function cargarLocal(){
+  const raw = localStorage.getItem(storageKey);
+  if(!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    document.querySelectorAll('input[type="text"], input[type="date"], input[type="email"]').forEach(el => { if(data[el.id] !== undefined) el.value = data[el.id]; });
+    document.querySelectorAll('.respuesta-tecnica').forEach(el => { if(data[el.name] !== undefined) el.value = data[el.name]; });
+  } catch(e) { console.warn(e); }
+}
+
+function limpiarFormulario(){
+  if(!confirm('¿Desea limpiar todas las respuestas de texto y empezar el discovery de cero?')) return;
+  form.reset();
+  localStorage.removeItem(storageKey);
+  inicializarFecha();
+  actualizarProgreso();
+}
+
+// ==========================================
+// EXPORTACIÓN (CSV Y CORREO)
+// ==========================================
+function nombreArchivo(ext){
+  const empresa = (document.getElementById('empresa').value || 'Cliente').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+  const fecha = new Date().toISOString().slice(0,10);
+  return `discovery_dwh_financiero_${empresa}_${fecha}.${ext}`;
+}
+
+function descargarArchivo(nombre, contenido, tipo){
+  const blob = new Blob([contenido], {type: tipo});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function descargarCsv() {
+  let csv = '\uFEFF'; // BOM para acentos en Excel
+  csv += 'Categoría / Pilar,Pregunta Técnica,Respuesta / Especificación\n';
+  
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    const nombrePilar = `Pilar ${numPilar}`;
+    
+    preguntas.forEach((pregunta, index) => {
+       const keyPregunta = `Pilar ${numPilar} - Q${index + 1}`;
+       const respuestaElement = document.querySelector(`textarea[name="${keyPregunta}"]`);
+       // Se reemplazan comillas dobles y saltos de línea para mantener el formato CSV intacto
+       const respuesta = respuestaElement ? respuestaElement.value.replace(/"/g, '""').replace(/\n/g, ' | ') : "";
+       
+       csv += `"${nombrePilar}","${pregunta.replace(/"/g, '""')}","${respuesta}"\n`;
+    });
+  }
+  descargarArchivo(nombreArchivo('csv'), csv, 'text/csv;charset=utf-8');
+}
+
+function formatearTexto(){
+  const empresa = document.getElementById('empresa').value || 'No especificada';
+  const fecha = document.getElementById('fecha').value || '';
+  const evaluador = document.getElementById('responsable').value || '';
+  const infra = document.getElementById('area').value || '';
+  
+  let texto = `DISCOVERY TÉCNICO: DATA WAREHOUSE FINANCIERO\nCliente/Empresa: ${empresa}\nFecha: ${fecha}\nArquitecto: ${evaluador}\nInfraestructura Destino: ${infra}\n=================================================\n\n`;
+  
+  for (const [pilarId, preguntas] of Object.entries(matrizPreguntas)) {
+    const numPilar = pilarId.replace('pilar', '');
+    texto += `\n--- PILAR ${numPilar} ---\n`;
+    
+    preguntas.forEach((pregunta, index) => {
+       const numPregunta = index + 1;
+       const keyPregunta = `Pilar ${numPilar} - Q${numPregunta}`;
+       const respuestaElement = document.querySelector(`textarea[name="${keyPregunta}"]`);
+       const respuesta = respuestaElement ? respuestaElement.value.trim() : "";
+       
+       texto += `Q${numPregunta}: ${pregunta}\n`;
+       texto += `-> R/: ${respuesta ? respuesta : "[Sin documentar]"}\n\n`;
+    });
+  }
+  return texto;
+}
+
+async function copiarRespuestas(){
+  try {
+    await navigator.clipboard.writeText(formatearTexto());
+    alert('Requerimientos copiados al portapapeles.');
+  } catch(e) { alert('No se pudo copiar automáticamente.'); }
+}
+
+function enviarCorreo(){
+  const email1 = document.getElementById('email1').value.trim();
+  const email2 = document.getElementById('email2').value.trim();
+  if(!email1){ alert('Indique al menos el Correo destinatario 1.'); return; }
+  
+  const empresa = document.getElementById('empresa').value || 'Cliente';
+  const subject = 'Discovery DWH Financiero - ' + empresa;
+  const texto = formatearTexto();
+  
+  if(texto.length > 8000){
+    alert('Alerta: Debido a la longitud del texto, le recomendamos encarecidamente utilizar el botón "Descargar CSV" y adjuntarlo, ya que el texto podría cortarse en el cliente de correo.');
+  }
+  
+  const emails = email2 ? `${email1},${email2}` : email1;
+  const mailto = `mailto:${encodeURIComponent(emails)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(texto)}`;
+  window.location.href = mailto;
+}
+
+// Inicialización
+window.addEventListener('DOMContentLoaded', () => {
+  renderizarPreguntas();
+  inicializarFecha();
+  cargarLocal();
+  actualizarProgreso();
+  form.addEventListener('input', guardarLocal);
+});
+</script>
+</body>
+</html>
