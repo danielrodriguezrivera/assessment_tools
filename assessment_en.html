@@ -451,12 +451,32 @@ function enviarCorreo(){
   const mailto = `mailto:${encodeURIComponent(emails)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(texto)}`;
   window.location.href = mailto;
 }
+// ==========================================
+// LEER PARÁMETROS DE LA URL
+// ==========================================
+function cargarParametrosURL() {
+  // Obtiene los parámetros después del signo '?' en la URL
+  const params = new URLSearchParams(window.location.search);
+  
+  // Busca las variables 'email1' y 'email2'
+  const paramEmail1 = params.get('email1');
+  const paramEmail2 = params.get('email2');
+  
+  // Si existen en la URL, se los asigna a los campos correspondientes
+  if (paramEmail1) {
+    document.getElementById('email1').value = paramEmail1;
+  }
+  if (paramEmail2) {
+    document.getElementById('email2').value = paramEmail2;
+  }
+}
 
 // Initialization
 window.addEventListener('DOMContentLoaded', () => {
   renderizarPreguntas();
   inicializarFecha();
   cargarLocal();
+  cargarParametrosURL();
   actualizarProgreso();
   form.addEventListener('input', guardarLocal);
 });
